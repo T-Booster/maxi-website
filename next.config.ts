@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Geldi's paid plan (encrypted, see src/geldi/lib/plan-file.ts) ships with its download function only.
+  outputFileTracingIncludes: {
+    "/geldi/api/download": ["./private/geldi/**/*"],
+  },
   async rewrites() {
     return [
       // iOS fetches this exact path to verify the app's associated domain.
