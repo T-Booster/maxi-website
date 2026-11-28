@@ -3,7 +3,7 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { Check, Download, FileText, Lock, Plus, Smartphone } from "lucide-react";
-import { plan, planSavings, bundle, bundleSavings, bundleSeparately, formatUsd, partners } from "@/geldi/lib/content";
+import { bundle, bundleSavings, bundleSeparately, formatPrice, getCopy, partners, plan, planSavings, type Lang } from "@/geldi/lib/content";
 import { eyebrow, focusRing } from "@/geldi/lib/ui";
 import { cn } from "@/geldi/lib/cn";
 import BuyButton from "./BuyButton";
@@ -11,50 +11,55 @@ import Reveal from "./Reveal";
 
 type Choice = "bundle" | "book";
 
-/** Everything that changes with the toggle. Prices come from lib/content.ts. */
-const OPTIONS = {
-  bundle: {
-    toggle: "Book + FunFit app",
-    eyebrow: "The book + 1 year of the app",
-    title: bundle.name,
-    lead: bundle.lead,
-    price: formatUsd(bundle.price),
-    was: formatUsd(bundleSeparately),
-    wasLabel: "separately",
-    save: `Save ${formatUsd(bundleSavings)} USD`,
-    highlights: bundle.highlights,
-    buy: `Get the bundle · ${formatUsd(bundle.price)}`,
-    waiver: bundle.withdrawalWaiver,
-    product: "bundle" as const,
-    finePrint: bundle.finePrint,
-  },
-  book: {
-    toggle: "Book only",
-    eyebrow: plan.tagline,
-    title: plan.name,
-    lead: plan.subtitle,
-    price: formatUsd(plan.price),
-    was: formatUsd(plan.comparePrice),
-    wasLabel: "",
-    save: `Save ${formatUsd(planSavings)} USD today`,
-    highlights: plan.highlights,
-    buy: `Get ${plan.name} · ${formatUsd(plan.price)}`,
-    waiver: plan.withdrawalWaiver,
-    product: "plan" as const,
-    finePrint: null,
-  },
-};
+/** Everything that changes with the toggle. Prices come from lib/shared.ts, words from the copy files. */
+function optionsFor(lang: Lang) {
+  const t = getCopy(lang);
+  return {
+    bundle: {
+      toggle: t.offer.bundleToggle,
+      eyebrow: t.offer.bundleEyebrow,
+      title: t.bundle.name,
+      lead: t.bundle.lead,
+      price: formatPrice(lang, bundle.price),
+      was: formatPrice(lang, bundleSeparately),
+      wasLabel: t.bundle.separately,
+      save: t.bundle.save(formatPrice(lang, bundleSavings)),
+      highlights: t.bundle.highlights,
+      buy: t.bundle.buy(formatPrice(lang, bundle.price)),
+      waiver: t.bundle.withdrawalWaiver,
+      product: "bundle" as const,
+      finePrint: t.bundle.finePrint as string | null,
+    },
+    book: {
+      toggle: t.offer.planToggle,
+      eyebrow: t.plan.tagline,
+      title: t.plan.name,
+      lead: t.plan.subtitle,
+      price: formatPrice(lang, plan.price),
+      was: formatPrice(lang, plan.comparePrice),
+      wasLabel: "",
+      save: t.plan.saveToday(formatPrice(lang, planSavings)),
+      highlights: t.plan.highlights,
+      buy: t.plan.buy(formatPrice(lang, plan.price)),
+      waiver: t.plan.withdrawalWaiver,
+      product: "plan" as const,
+      finePrint: null as string | null,
+    },
+  };
+}
 
-/** "#book-only" (the closing call to action's link) picks the book; "#bundle" picks the bundle. */
+/** "#book-only" (the closing call to action's link) picks the plan; "#bundle" picks the bundle. */
 const fromHash = (): Choice | null =>
   window.location.hash === "#book-only" ? "book" : window.location.hash === "#bundle" ? "bundle" : null;
 
 /**
- * The offer: one card with a Book + FunFit app / Book only toggle. Opens on the bundle (best value)
- * when bundle sales are open; otherwise it is the book alone, with no toggle. One buy button follows
+ * The offer: one card with a Plan + FunFit app / Plan only toggle. Opens on the bundle (best value)
+ * when bundle sales are open; otherwise it is the plan alone, with no toggle. One buy button follows
  * the choice; switching remounts it so the tick box is confirmed again for the new wording.
  */
-export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
+export default function Offer({ lang, bundleOpen }: { lang: Lang; bundleOpen: boolean }) {
+  const t = getCopy(lang);
+  const OPTIONS = optionsFor(lang);
   const [choice, setChoice] = useState<Choice>(bundleOpen ? "bundle" : "book");
 
   useEffect(() => {
@@ -91,7 +96,7 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
             <div className={cn("relative aspect-[1100/1557] shrink-0", isBundle ? "w-[52%] max-w-[15rem]" : "w-full max-w-sm")}>
               <Image
                 src={plan.cover}
-                alt={plan.coverAlt}
+                alt={t.plan.coverAlt}
                 fill
                 sizes="(min-width: 1024px) 24rem, (min-width: 640px) 24rem, 80vw"
                 className="rounded-md object-cover ring-1 ring-ink/10"
@@ -105,14 +110,14 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
                 <div className="flex w-[30%] max-w-[9rem] shrink-0 flex-col items-center text-center">
                   <Image
                     src={partners.funfit.logo}
-                    alt="FunFit app icon"
+                    alt={t.offer.appIconAlt}
                     width={144}
                     height={144}
                     className="aspect-square w-full rounded-[22%] shadow-[0_12px_30px_-12px_rgba(10,10,10,0.45)] ring-1 ring-ink/10"
                   />
                   <p className="mt-3 font-display text-2xl leading-none text-ink sm:text-3xl">FunFit</p>
                   <p className="mt-1 rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
-                    1 year Premium
+                    {t.offer.premiumYear}
                   </p>
                 </div>
               </>
@@ -120,10 +125,10 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
           </div>
         </div>
         <p className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/60">
-          <span>{plan.pages} pages</span>
-          <span>4 parts</span>
+          <span>{t.offer.pages(plan.pages)}</span>
+          {t.plan.parts.length > 0 && <span>{t.offer.parts(t.plan.parts.length)}</span>}
           <span>{plan.format}</span>
-          {isBundle && <span>+ FunFit app</span>}
+          {isBundle && <span>{t.offer.plusApp}</span>}
         </p>
       </Reveal>
 
@@ -133,7 +138,7 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
           {bundleOpen && (
             <div
               role="radiogroup"
-              aria-label="Choose what to get"
+              aria-label={t.offer.choose}
               onKeyDown={onToggleKey}
               className="mb-7 grid grid-cols-2 gap-1 rounded-2xl bg-paper-100 p-1"
             >
@@ -156,7 +161,7 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
                   >
                     {c === "bundle" && (
                       <span className="absolute -top-2.5 right-2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-ink sm:right-3">
-                        {bundle.badge}
+                        {t.bundle.badge}
                       </span>
                     )}
                     <span className="text-[13px] font-bold leading-tight sm:text-[14px]">{opt.toggle}</span>
@@ -176,10 +181,10 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
           <div className="mt-7 flex flex-wrap items-end gap-x-3 gap-y-2 text-ink">
             <p className="flex items-baseline gap-1.5">
               <span className="font-display text-6xl leading-none">{o.price}</span>
-              <span className="text-[13px] font-semibold text-ink/60">USD</span>
+              <span className="text-[13px] font-semibold text-ink/60">{t.currency}</span>
             </p>
             <p className="pb-1 text-[16px] text-ink/60">
-              <span className="sr-only">{o.wasLabel ? "Bought separately " : "Regular price "}</span>
+              <span className="sr-only">{o.wasLabel ? t.bundle.boughtSeparately : t.plan.regularPrice}</span>
               <s>{o.was}</s>
               {o.wasLabel && <span className="text-[13px]"> {o.wasLabel}</span>}
             </p>
@@ -199,26 +204,26 @@ export default function Offer({ bundleOpen }: { bundleOpen: boolean }) {
             ))}
           </ul>
 
-          <BuyButton key={o.product} label={o.buy} className="mt-9" product={o.product} waiver={o.waiver} />
+          <BuyButton key={o.product} lang={lang} label={o.buy} className="mt-9" product={o.product} waiver={o.waiver} />
 
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-ink/60">
             <li className="inline-flex items-center gap-1.5">
               <Lock className="size-3.5" />
-              Secure checkout by Stripe
+              {t.offer.secure}
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Download className="size-3.5" />
-              Instant download
+              {t.offer.instant}
             </li>
             {isBundle ? (
               <li className="inline-flex items-center gap-1.5">
                 <Smartphone className="size-3.5" />
-                iPhone and Android
+                {t.offer.phones}
               </li>
             ) : (
               <li className="inline-flex items-center gap-1.5">
                 <FileText className="size-3.5" />
-                {plan.pages}-page {plan.format}
+                {t.offer.pagesFormat(plan.pages, plan.format)}
               </li>
             )}
           </ul>

@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { marqueeItems } from "@/geldi/lib/content";
+import { getCopy, type Lang } from "@/geldi/lib/content";
 import { cn } from "@/geldi/lib/cn";
 import { focusRing } from "@/geldi/lib/ui";
 
 /** Orange stripe: the accent's one big moment on the page. */
-export default function Marquee() {
+export default function Marquee({ lang }: { lang: Lang }) {
+  const t = getCopy(lang).marquee;
   const [paused, setPaused] = useState(false);
-  const items = [...marqueeItems, ...marqueeItems];
+  const items = [...t.items, ...t.items];
 
   return (
     <div className="relative bg-accent text-ink">
@@ -32,7 +33,7 @@ export default function Marquee() {
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
-        aria-label={paused ? "Play ticker" : "Pause ticker"}
+        aria-label={paused ? t.play : t.pause}
         className={cn(
           "absolute right-3 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-ink/85",
           focusRing,

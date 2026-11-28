@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
-import { waitlist, withBase } from "@/geldi/lib/content";
+import { getCopy, withBase, type Lang } from "@/geldi/lib/content";
 import { btnAccent, container, eyebrowOnDark } from "@/geldi/lib/ui";
 import { cn } from "@/geldi/lib/cn";
 import Reveal from "./Reveal";
@@ -12,14 +12,12 @@ type State = "idle" | "loading" | "done" | "error";
 const input =
   "h-12 w-full rounded-full border border-transparent bg-paper px-5 text-[15px] text-ink placeholder:text-ink/50 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/60";
 
-const fallbackMessage = (status: number) => {
-  if (status === 429) return "Too many tries. Give it a minute.";
-  if (status === 413) return "That's too much text. Keep it short.";
-  return "Something went wrong. Try again in a moment.";
-};
 
 /** Black band: the closing banner. */
-export default function Waitlist() {
+export default function Waitlist({ lang }: { lang: Lang }) {
+  const waitlist = getCopy(lang).waitlist;
+  const fallbackMessage = (status: number) =>
+    status === 429 ? waitlist.tooMany : status === 413 ? waitlist.tooLong : waitlist.generic;
   const [state, setState] = useState<State>("idle");
   const [error, setError] = useState<string | null>(null);
   const mountedAt = useRef<number | null>(null);
@@ -50,6 +48,7 @@ export default function Waitlist() {
           email: fd.get("email"),
           website: fd.get("website"), // honeypot
           elapsedMs: mountedAt.current ? Date.now() - mountedAt.current : undefined,
+          lang, // the route answers in this language
         }),
         signal: AbortSignal.timeout(12_000),
       });
@@ -65,7 +64,7 @@ export default function Waitlist() {
       setError(
         err instanceof Error && err.name !== "TimeoutError" && err.name !== "AbortError"
           ? err.message
-          : "That took too long. Check your connection and try again.",
+          : waitlist.timeout,
       );
     }
   }
@@ -97,7 +96,7 @@ export default function Waitlist() {
                   <span className="inline-flex size-6 items-center justify-center rounded-full bg-accent text-ink">
                     <Check className="size-3.5" strokeWidth={3} />
                   </span>
-                  You&apos;re on the list. Watch your inbox.
+                  {waitlist.done}
                 </>
               )}
             </div>
@@ -110,18 +109,18 @@ export default function Waitlist() {
                 className="relative mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
               >
                 <label className="sr-only" htmlFor="wl-name">
-                  Your name
+                  {waitlist.name}
                 </label>
-                <input id="wl-name" name="name" placeholder="Your name" autoComplete="given-name" maxLength={80} className={input} />
+                <input id="wl-name" name="name" placeholder={waitlist.name} autoComplete="given-name" maxLength={80} className={input} />
                 <label className="sr-only" htmlFor="wl-email">
-                  Your email
+                  {waitlist.email}
                 </label>
                 <input
                   id="wl-email"
                   name="email"
                   type="email"
                   required
-                  placeholder="Your email"
+                  placeholder={waitlist.email}
                   autoComplete="email"
                   maxLength={254}
                   className={input}
@@ -135,11 +134,11 @@ export default function Waitlist() {
                   {state === "loading" ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      <span className="sr-only">Sending</span>
+                      <span className="sr-only">{waitlist.sending}</span>
                     </>
                   ) : (
                     <>
-                      Get on the list
+                      {waitlist.submit}
                       <ArrowRight className="size-4" />
                     </>
                   )}
@@ -153,7 +152,7 @@ export default function Waitlist() {
               </p>
             )}
             <p id="waitlist-note" className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/55">
-              No spam — only drops worth your time · 13+ to join
+              {waitlist.note}
             </p>
           </div>
         </Reveal>

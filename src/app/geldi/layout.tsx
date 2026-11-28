@@ -1,39 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue } from "next/font/google";
-import { base, plan, site } from "@/geldi/lib/content";
+import { getCopy, site } from "@/geldi/lib/content";
 
 // The root funfit.ai layout owns <html>, <body>, Inter and globals.css. This layout only adds
-// Geldi's display face and his page metadata; `.geldi` scopes the reveal and selection styles.
+// Geldi's display face and default metadata; each page (English /geldi, French /geldi/fr) sets
+// its own title, description and hreflang links. `.geldi` scopes the reveal and selection styles.
 const bebas = Bebas_Neue({
   weight: "400",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-bebas",
   display: "swap",
 });
 
-const title = `${site.name} — ${plan.name} on FunFit`;
+const en = getCopy("en");
 
 export const metadata: Metadata = {
-  title: {
-    default: title,
-    template: `%s — ${site.name}`,
-  },
-  description: site.description,
-  alternates: { canonical: base },
-  keywords: ["Geldi Zhara", "geldizhara", plan.name, "workout plan", "bodybuilding", "FunFit"],
-  openGraph: {
-    type: "website",
-    siteName: "FunFit",
-    title,
-    description: site.description,
-    url: base,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description: site.description,
-  },
-  robots: { index: true, follow: true },
+  title: { default: en.meta.title, template: `%s — ${site.name}` },
+  description: en.meta.description,
+  openGraph: { type: "website", siteName: "FunFit" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -4,20 +4,24 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/geldi/lib/cn";
 import { focusRing, focusRingOnDark } from "@/geldi/lib/ui";
+import { getCopy, type Lang } from "@/geldi/lib/content";
 
 type State = "idle" | "copied" | "failed";
 
 export default function CopyCode({
   code,
+  lang,
   tone = "light",
   className,
 }: {
   code: string;
+  lang: Lang;
   tone?: "light" | "dark";
   className?: string;
 }) {
   const [state, setState] = useState<State>("idle");
   const dark = tone === "dark";
+  const t = getCopy(lang).copyCode;
 
   async function copy() {
     try {
@@ -45,19 +49,19 @@ export default function CopyCode({
         {state === "copied" ? (
           <>
             <Check className="size-3.5 text-accent" />
-            Copied
+            {t.copied}
           </>
         ) : state === "failed" ? (
-          <>Select &amp; copy {code}</>
+          <>{t.selectAndCopy(code)}</>
         ) : (
           <>
             <Copy className="size-3.5" />
-            Copy code
+            {t.copy}
           </>
         )}
       </button>
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? `Code ${code} copied to clipboard` : state === "failed" ? "Copy failed, select the code manually" : ""}
+        {state === "copied" ? t.copiedStatus(code) : state === "failed" ? t.failedStatus : ""}
       </span>
     </>
   );

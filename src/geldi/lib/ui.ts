@@ -48,5 +48,3 @@ export const textLink = cn(
   focusRing,
 );
 
-/** Visually hidden hint appended to links that open a new tab. */
-export const newTabHint = " (opens in new tab)";

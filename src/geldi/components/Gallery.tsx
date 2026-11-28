@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
-import { gallery, images, site } from "@/geldi/lib/content";
-import { btnGhost, container, eyebrowOnDark, focusRing, newTabHint } from "@/geldi/lib/ui";
+import { gallery, getCopy, images, site, type Lang } from "@/geldi/lib/content";
+import { btnGhost, container, eyebrowOnDark, focusRing } from "@/geldi/lib/ui";
 import { InstagramIcon } from "./BrandIcons";
 import { cn } from "@/geldi/lib/cn";
 import Photo from "./Photo";
@@ -16,9 +16,14 @@ const spans7 = ["md:col-span-2 md:row-span-2", "", "", "", "", "col-span-2", "co
  */
 const spans4 = ["col-span-2 md:row-span-2", "", "", ""];
 
-export default function Gallery() {
+export default function Gallery({ lang }: { lang: Lang }) {
+  const t = getCopy(lang);
+  const g = t.gallery;
+  const newTabHint = t.newTab;
   // A short list shows only real photos; a long one keeps the 7-tile grid (empty slots as placeholders).
   const filled = images.gallery.filter((src): src is string => Boolean(src));
+  // No photos yet: leave the section out rather than show empty tiles (navLinks drops it too).
+  if (filled.length === 0) return null;
   const short = filled.length <= 4;
   const photos = short ? filled : images.gallery;
   const spans = short ? spans4 : spans7;
@@ -26,10 +31,10 @@ export default function Gallery() {
     <section id="gallery" className="scroll-mt-20 border-t border-ink/10 py-20 sm:py-28">
       <div className={container}>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading eyebrow="On camera" title="Gallery" lead="Shoots, gym days and the in-between. The feed, without the algorithm." />
+          <SectionHeading eyebrow={g.eyebrow} title={g.title} lead={g.lead} />
           <Reveal delay={120}>
             <a href={gallery.instagramHref} target="_blank" rel="noopener noreferrer" className={cn(btnGhost, "h-11 px-5 text-[14px]")}>
-              More on Instagram
+              {g.more}
               <span className="sr-only">{newTabHint}</span>
               <ArrowUpRight className="size-4" />
             </a>
@@ -41,8 +46,8 @@ export default function Gallery() {
             <Reveal key={i} delay={(i % 4) * 70} className={cn("relative", spans[i])}>
               <Photo
                 src={src}
-                alt={gallery.captions[i] ?? `Eric English photo ${i + 1}`}
-                label={gallery.captions[i] ?? "Photo"}
+                alt={g.captions[i] ?? g.photoAlt(i + 1)}
+                label={g.captions[i] ?? "Photo"}
                 position="top"
                 className="rounded-xl"
                 sizes="(min-width: 768px) 25vw, 50vw"
@@ -65,7 +70,7 @@ export default function Gallery() {
                   <ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
                 <span className="min-w-0">
-                  <span className={eyebrowOnDark}>Follow Eric</span>
+                  <span className={eyebrowOnDark}>{g.follow}</span>
                   <span className="mt-2 block font-display text-[28px] leading-none sm:text-4xl">Instagram</span>
                   <span className="mt-1.5 block text-[12px] text-paper/60 [overflow-wrap:anywhere]">{site.handle}</span>
                   <span className="sr-only">{newTabHint}</span>

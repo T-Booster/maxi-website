@@ -1,12 +1,13 @@
-import { stats } from "@/geldi/lib/content";
+import { getCopy, type Lang } from "@/geldi/lib/content";
 import Reveal from "./Reveal";
 
 /** Black band: the first of the three colors used as a banner. */
-export default function Stats() {
+export default function Stats({ lang }: { lang: Lang }) {
+  const t = getCopy(lang);
   return (
-    <section className="bg-ink text-paper" aria-label="Key stats">
+    <section className="bg-ink text-paper" aria-label={t.statsLabel}>
       <div className="mx-auto grid w-full max-w-6xl grid-cols-2 sm:px-8 lg:grid-cols-4">
-        {stats.map((s, i) => (
+        {t.stats.map((s, i) => (
           <Reveal
             key={s.label}
             delay={i * 80}

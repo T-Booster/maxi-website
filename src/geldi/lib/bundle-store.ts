@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import type Stripe from "stripe";
-import { plan, bundle } from "./content";
+import { bundle, getCopy, plan, site } from "./content";
 import { publicBase } from "./plan-store";
 import { getStripe, isStripeError, stripeMode } from "./stripe";
 
@@ -9,11 +9,11 @@ import { getStripe, isStripeError, stripeMode } from "./stripe";
 export const BUNDLE_AMOUNT = Math.round(bundle.price * 100);
 
 /**
- * The bundle is on sale only when BUNDLE_SALES_OPEN=1 (Vercel env, then redeploy). Keep it off until
- * the FunFit app versions that understand web purchases are live in both stores.
+ * The bundle is on sale only once the plan is (plan.ready) and GELDI_BUNDLE_SALES_OPEN=1 (Vercel env,
+ * then redeploy). Keep it off until FunFit's server handles payments from Geldi's Stripe account.
  */
 export function bundleSalesOpen() {
-  return process.env.GELDI_BUNDLE_SALES_OPEN?.trim() === "1";
+  return plan.ready && process.env.GELDI_BUNDLE_SALES_OPEN?.trim() === "1";
 }
 
 /**
@@ -36,9 +36,10 @@ export async function ensureBundleProduct(stripe: Stripe, origin: string) {
     return;
   }
 
+  const en = getCopy("en");
   const fields = {
-    name: `${bundle.name} (1 year)`,
-    description: `${plan.name} by Eric English (${plan.pages}-page PDF) and 1 year of FunFit Premium. One payment, no renewal.`,
+    name: `${en.bundle.name} (1 year)`,
+    description: `${en.plan.name} by ${site.name} (${plan.pages}-page PDF) and 1 year of FunFit Premium. One payment, no renewal.`,
     metadata: { slug: bundle.slug, funfit_product: bundle.funfitProduct, site: "funfit-geldi" },
   };
 

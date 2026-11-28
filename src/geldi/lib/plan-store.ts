@@ -1,6 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
-import { origin as siteOrigin, plan, site } from "./content";
+import { getCopy, origin as siteOrigin, plan, site } from "./content";
 import { getStripe, isStripeError, stripeMode } from "./stripe";
 
 /** Price in cents, straight from lib/content.ts so the site and Stripe can never disagree. */
@@ -28,9 +28,11 @@ export async function ensurePlanProduct(stripe: Stripe, origin: string) {
     return;
   }
 
+  // The Stripe product (and receipts) use the English name; Checkout itself follows the buyer's language.
+  const en = getCopy("en").plan;
   const fields = {
-    name: `${plan.name} by ${site.name}`,
-    description: `${plan.tagline}. A ${plan.pages}-page ${plan.format} guide on training, nutrition and mindset.`,
+    name: `${en.name} by ${site.name}`,
+    description: `${en.tagline}. A ${plan.pages}-page ${plan.format} workout plan.`,
     metadata: { slug: plan.slug, site: "funfit-geldi" },
   };
 

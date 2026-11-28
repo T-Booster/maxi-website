@@ -41,3 +41,7 @@ next-env.d.ts
 *.webm
 !public/video/gym-loop.mp4
 
+
+# Geldi's paid plan: this repo is public and an auto-sync pushes branches, so a plain PDF must
+# never be committed. Only the encrypted private/geldi/plan.pdf.enc goes in (scripts/geldi-encrypt-pdf.mjs).
+*.pdf

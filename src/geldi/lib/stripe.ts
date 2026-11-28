@@ -18,7 +18,7 @@ export function getStripe(): Stripe | null {
     return null;
   }
   client ??= new Stripe(key, {
-    appInfo: { name: "Eric English site" },
+    appInfo: { name: "FunFit Geldi Zhara page" },
     maxNetworkRetries: 2,
     timeout: 15_000,
   });

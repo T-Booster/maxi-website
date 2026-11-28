@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { base, plan, bundle, site } from "@/geldi/lib/content";
+import { bundle, getCopy, origin, pagePath, plan, site, toLang, type Lang } from "@/geldi/lib/content";
 import { PLAN_AMOUNT, ensurePlanProduct } from "@/geldi/lib/plan-store";
 import { BUNDLE_AMOUNT, bundleSalesOpen, ensureBundleProduct, newUnlockToken } from "@/geldi/lib/bundle-store";
 import { getStripe } from "@/geldi/lib/stripe";
@@ -32,12 +32,13 @@ const DELAYED_METHODS = [
  * email is what unlocks their FunFit account; the unlock token is the order page's fallback button.
  * FunFit's server learns about the payment from Stripe's webhook (metadata.funfit_product).
  */
-async function createBundleSession(pageUrl: string, requestOrigin: string, consent: Record<string, string>) {
+async function createBundleSession(lang: Lang, pageUrl: string, requestOrigin: string, consent: Record<string, string>) {
+  const t = getCopy(lang);
   const stripe = getStripe();
   if (!stripe) return null;
   await ensureBundleProduct(stripe, requestOrigin);
   const tax = process.env.GELDI_BUNDLE_AUTOMATIC_TAX?.trim() === "1";
-  const shared = { product: bundle.slug, funfit_product: bundle.funfitProduct, ...consent };
+  const shared = { product: bundle.slug, funfit_product: bundle.funfitProduct, lang, ...consent };
   return stripe.checkout.sessions.create({
     mode: "payment",
     line_items: [
@@ -59,16 +60,12 @@ async function createBundleSession(pageUrl: string, requestOrigin: string, conse
     billing_address_collection: "auto",
     excluded_payment_method_types: DELAYED_METHODS,
     metadata: { ...shared, unlock_token: newUnlockToken() },
+    locale: t.stripeLocale,
     payment_intent_data: {
-      description: `${bundle.name} (1 year) via ${site.name}`,
+      description: `${getCopy("en").bundle.name} (1 year) via ${site.name}`,
       metadata: shared,
     },
-    custom_text: {
-      submit: {
-        message:
-          "Instant PDF download right after payment. Then sign in to the FunFit app with this email and your year of Premium unlocks. One payment, nothing renews. As you confirmed, the 14-day right to cancel ends once both are available.",
-      },
-    },
+    custom_text: { submit: { message: t.api.stripeSubmitBundle } },
     branding_settings: {
       display_name: site.name,
       background_color: "#ffffff",
@@ -87,50 +84,55 @@ async function createBundleSession(pageUrl: string, requestOrigin: string, conse
  */
 export async function POST(req: NextRequest) {
   const wantsJson = req.headers.get("accept")?.includes("application/json") ?? false;
+  if (isCrossSite(req)) return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
+
+  // The buy button posts its page's language (en/fr): replies, Stripe's page and the way back follow it.
+  const form = await req.formData().catch(() => null);
+  const lang = toLang(form?.get("lang"));
+  const t = getCopy(lang);
   const fail = (error: string, status: number, reason = "unavailable") =>
     wantsJson
       ? NextResponse.json({ ok: false, error }, { status })
-      : NextResponse.redirect(new URL(`${base}?checkout=${reason}#plan`, req.url), 303);
+      : NextResponse.redirect(new URL(`${pagePath(lang)}?checkout=${reason}#plan`, req.url), 303);
 
-  if (isCrossSite(req)) return fail("Forbidden", 403);
-  if (rateLimited(`checkout:${clientIp(req)}`, 10)) return fail("Too many tries. Give it a minute.", 429);
+  // Nothing is on sale until the plan exists (lib/shared.ts plan.ready).
+  if (!plan.ready) return fail(t.api.notOut, 404);
+  if (rateLimited(`checkout:${clientIp(req)}`, 10)) return fail(t.api.tooMany, 429);
 
   // The buyer's express request for immediate delivery, which ends the EU 14-day right to cancel.
-  const form = await req.formData().catch(() => null);
+  // The wording saved is the one the buyer saw, in their language.
   const isBundle = form?.get("product") === "bundle";
-  if (form?.get("consent") !== "withdrawal-waiver") {
-    return fail("Tick the box to confirm you want your download straight away.", 400, "consent");
-  }
+  if (form?.get("consent") !== "withdrawal-waiver") return fail(t.api.consent, 400, "consent");
   const consent = {
-    withdrawal_waiver: isBundle ? bundle.withdrawalWaiver : plan.withdrawalWaiver,
+    withdrawal_waiver: isBundle ? t.bundle.withdrawalWaiver : t.plan.withdrawalWaiver,
     withdrawal_waiver_at: new Date().toISOString(),
   };
 
-  // Production always sends buyers back to funfit.ai/geldi; previews and local dev use their own host.
+  // Production always sends buyers back to funfit.ai/geldi(/fr); previews and local dev use their own host.
   const requestOrigin = req.nextUrl.origin;
-  const pageUrl =
-    process.env.VERCEL_ENV === "production" && site.url.startsWith("https://") ? site.url : `${requestOrigin}${base}`;
+  const host = process.env.VERCEL_ENV === "production" && origin.startsWith("https://") ? origin : requestOrigin;
+  const pageUrl = `${host}${pagePath(lang)}`;
 
   if (isBundle) {
-    if (!bundleSalesOpen()) return fail("The bundle isn't on sale yet.", 404);
+    if (!bundleSalesOpen()) return fail(t.api.bundleClosed, 404);
     try {
-      const session = await createBundleSession(pageUrl, requestOrigin, consent);
+      const session = await createBundleSession(lang, pageUrl, requestOrigin, consent);
       if (!session) {
         console.error("[checkout] Stripe is not configured for this deployment");
-        return fail("Checkout isn't connected yet. Please try again soon.", 503);
+        return fail(t.api.notConnected, 503);
       }
       if (!session.url) throw new Error("Checkout Session returned no URL");
       return wantsJson ? NextResponse.json({ ok: true, url: session.url }) : NextResponse.redirect(session.url, 303);
     } catch (err) {
       console.error("[checkout] bundle failed:", err instanceof Error ? `${err.name}: ${err.message}` : err);
-      return fail("Checkout is unavailable right now. Try again in a minute.", 502);
+      return fail(t.api.checkoutDown, 502);
     }
   }
 
   const stripe = getStripe();
   if (!stripe) {
     console.error("[checkout] Stripe is not configured for this deployment");
-    return fail("Checkout isn't connected yet. Please try again soon.", 503);
+    return fail(t.api.notConnected, 503);
   }
 
   try {
@@ -149,17 +151,13 @@ export async function POST(req: NextRequest) {
       billing_address_collection: "auto",
       excluded_payment_method_types: DELAYED_METHODS,
       // The consent wording and time are kept on the payment as proof of the request for immediate delivery.
-      metadata: { product: plan.slug, ...consent },
+      metadata: { product: plan.slug, lang, ...consent },
+      locale: t.stripeLocale,
       payment_intent_data: {
-        description: `${plan.name} by ${site.name} (digital PDF)`,
-        metadata: { product: plan.slug, ...consent },
+        description: `${getCopy("en").plan.name} by ${site.name} (digital PDF)`,
+        metadata: { product: plan.slug, lang, ...consent },
       },
-      custom_text: {
-        submit: {
-          message:
-            "Instant PDF download right after payment. As you confirmed, the 14-day right to cancel ends once your download is available. Faulty file? We'll put it right.",
-        },
-      },
+      custom_text: { submit: { message: t.api.stripeSubmit } },
       // Checkout shows "Geldi Zhara" at the top instead of the Stripe account name, in FunFit's colors.
       branding_settings: {
         display_name: site.name,
@@ -173,6 +171,6 @@ export async function POST(req: NextRequest) {
     return wantsJson ? NextResponse.json({ ok: true, url: session.url }) : NextResponse.redirect(session.url, 303);
   } catch (err) {
     console.error("[checkout] failed:", err instanceof Error ? `${err.name}: ${err.message}` : err);
-    return fail("Checkout is unavailable right now. Try again in a minute.", 502);
+    return fail(t.api.checkoutDown, 502);
   }
 }

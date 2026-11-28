@@ -1,15 +1,16 @@
-import { images, journey } from "@/geldi/lib/content";
+import { getCopy, images, type Lang } from "@/geldi/lib/content";
 import { container } from "@/geldi/lib/ui";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function Journey() {
+export default function Journey({ lang }: { lang: Lang }) {
+  const journey = getCopy(lang).journey;
   return (
     <section id="journey" className="scroll-mt-20 border-t border-ink/10 py-20 sm:py-28">
       <div className={`${container} grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20`}>
         <div>
-          <SectionHeading eyebrow="The story" title="My journey" />
+          <SectionHeading eyebrow={journey.eyebrow} title={journey.title} />
 
           <div className="mt-8 space-y-5 text-[16px] leading-relaxed text-ink/75">
             {journey.story.map((p, i) => (
@@ -25,18 +26,19 @@ export default function Journey() {
             </blockquote>
           </Reveal>
 
-          <Reveal delay={300} className="mt-10">
-            <div className="relative aspect-[16/10] w-full">
-              <Photo
-                src={images.journey}
-                alt={images.journeyAlt}
-                position="top"
-                label="Journey photo coming soon"
-                className="rounded-2xl"
-                sizes="(min-width: 1024px) 45vw, 92vw"
-              />
-            </div>
-          </Reveal>
+          {images.journey && (
+            <Reveal delay={300} className="mt-10">
+              <div className="relative aspect-[16/10] w-full">
+                <Photo
+                  src={images.journey}
+                  alt={journey.photoAlt}
+                  position="top"
+                  className="rounded-2xl"
+                  sizes="(min-width: 1024px) 45vw, 92vw"
+                />
+              </div>
+            </Reveal>
+          )}
         </div>
 
         <ol className="relative ml-2 border-l border-ink/15 pl-8 sm:pl-10 lg:mt-4">

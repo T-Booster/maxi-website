@@ -1,6 +1,6 @@
-import { socials, type SocialIcon } from "@/geldi/lib/content";
+import { getCopy, socials, type Lang, type SocialIcon } from "@/geldi/lib/content";
 import { cn } from "@/geldi/lib/cn";
-import { focusRing, newTabHint } from "@/geldi/lib/ui";
+import { focusRing } from "@/geldi/lib/ui";
 import { InstagramIcon, SnapchatIcon, ThreadsIcon, TiktokIcon, YoutubeIcon } from "./BrandIcons";
 
 const icons: Record<SocialIcon, React.ComponentType<{ className?: string }>> = {
@@ -11,7 +11,8 @@ const icons: Record<SocialIcon, React.ComponentType<{ className?: string }>> = {
   tiktok: TiktokIcon,
 };
 
-export default function SocialLinks({ className }: { className?: string }) {
+export default function SocialLinks({ lang, className }: { lang: Lang; className?: string }) {
+  const newTabHint = getCopy(lang).newTab;
   return (
     <div className={cn("flex items-center gap-2", className)}>
       {socials.map((s) => {
