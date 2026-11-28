@@ -113,7 +113,7 @@ export const plan = {
   stripeProductId: "funfit-geldi-zhara-plan",
   /** File name buyers get. */
   downloadName: "The-Blueprint-Geldi-Zhara.pdf",
-  /** Price in USD. Edit here and Stripe picks up the new price on the next checkout. VERIFY (EUR?). */
+  /** Price in USD (confirmed $29.99 on 2026-11-28). Edit here and Stripe picks up the new price on the next checkout. */
   price: 29.99,
   comparePrice: 39.99,
   pages: 29,
