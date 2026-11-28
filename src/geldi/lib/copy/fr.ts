@@ -6,7 +6,7 @@
 import { code, partners, plan as planFacts, site } from "../shared";
 import type { Copy } from "./en";
 
-const planName = "Le Programme"; // VERIFY : le vrai nom du programme
+const planName = "The Blueprint"; // le titre du PDF, en anglais comme le livre
 /** "-15 %" (espace insécable avant %, comme en typographie française). */
 const off = (percent: number) => `-${percent} %`;
 
@@ -85,14 +85,34 @@ export const fr: Copy = {
 
   plan: {
     name: planName,
-    tagline: "Mon programme d'entraînement",
-    lead: "Comment je m'entraîne vraiment, écrit pour que tu puisses le suivre dès le premier jour.",
-    subtitle: "Comment je m'entraîne vraiment, semaine après semaine, écrit pour que tu puisses le suivre dès le premier jour.",
+    tagline: "Mon guide complet",
+    /** Le PDF n'existe qu'en anglais : on le dit avant l'achat. */
+    lead: "Mon split sur 5 jours, comment je mange et comment je récupère, écrit pour que tu puisses le suivre dès le premier jour. Le PDF est en anglais.",
+    subtitle: "Tout ce que j'ai appris en 2 ans de salle : mon split sur 5 jours, l'alimentation et la récupération.",
     coverAlt: `${planName} de ${site.name}, couverture`,
-    highlights: [],
-    parts: [],
-    previews: [],
-    startHere: [],
+    highlights: [
+      "Mon split complet sur 5 jours : chaque exercice, avec séries et répétitions",
+      "Comment je mange : les bases et comment composer une assiette, sans compter les calories",
+      "La récupération, les jours off et le vacuum chaque matin",
+      "Mes débuts, mon père, et la route vers le pro",
+    ],
+    parts: [
+      { number: "01", title: "Les débuts", chapters: ["Mes débuts", "Mon père", "Avant / après"] },
+      { number: "02", title: "Les bases", chapters: ["Les fondations", "La nutrition", "La récupération", "Avant de t'entraîner"] },
+      { number: "03", title: "Le split", chapters: ["Mon split de la semaine", "Les jours pull", "Les jours jambes", "Le jour push"] },
+      { number: "04", title: "Le reste", chapters: ["Le week-end", "Abdos et vacuum", "La route vers le pro", "Merci"] },
+    ],
+    previews: [
+      { src: "/geldi/plan/preview-contents.webp", label: "Sommaire" },
+      { src: "/geldi/plan/preview-build-your-plate.webp", label: "Composer ton assiette" },
+      { src: "/geldi/plan/preview-weekly-split.webp", label: "Mon split de la semaine" },
+      { src: "/geldi/plan/preview-pull-day.webp", label: "Pull 1 · lundi" },
+    ],
+    startHere: [
+      { page: "p. 13", text: "Lis d'abord « Before you train ». Une seule page, et elle compte." },
+      { page: "p. 14", text: "Regarde ta semaine en un coup d'œil. Débutant ? Mêmes exercices, moins de séries, charges légères." },
+      { page: "p. 08", text: "Lis les pages nutrition, puis commence par Pull 1, page 16." },
+    ],
     /**
      * Case obligatoire au-dessus de chaque bouton d'achat (article L221-28 13° du Code de la
      * consommation) : demande expresse d'exécution immédiate et renoncement exprès au droit de
@@ -101,7 +121,7 @@ export const fr: Copy = {
     withdrawalWaiver:
       "Je demande à recevoir mon téléchargement immédiatement et je renonce expressément à mon droit de rétractation de 14 jours dès qu'il m'est fourni.",
     finePrint:
-      "PDF numérique, livré dès le paiement. Tu confirmes au moment de payer vouloir le recevoir tout de suite : le droit de rétractation de 14 jours prend donc fin à la livraison, et un fichier défectueux est toujours remplacé (voir les CGV). Contenu éducatif, pas un avis médical. Moins de 18 ans ? Entraîne-toi avec un parent ou un tuteur dans la boucle.",
+      "PDF numérique en anglais, livré dès le paiement. Tu confirmes au moment de payer vouloir le recevoir tout de suite : le droit de rétractation de 14 jours prend donc fin à la livraison, et un fichier défectueux est toujours remplacé (voir les CGV). Contenu éducatif, pas un avis médical. Moins de 18 ans ? Entraîne-toi avec un parent ou un tuteur dans la boucle.",
     comingSoon: {
       badge: "Bientôt",
       teaser:

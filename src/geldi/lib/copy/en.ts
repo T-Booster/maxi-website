@@ -5,7 +5,7 @@
  */
 import { code, partners, plan as planFacts, site } from "../shared";
 
-const planName = "The Plan"; // VERIFY: the plan's real name
+const planName = "The Blueprint";
 const off = (percent: number) => `${percent}% off`;
 
 export const en = {
@@ -89,17 +89,37 @@ export const en = {
 
   plan: {
     name: planName,
-    tagline: "My workout plan",
-    /** Under the section title while the plan is on sale. VERIFY */
-    lead: "How I actually train, written down so you can follow it from day one.",
-    subtitle: "How I actually train, week by week, written so you can follow it from day one.", // VERIFY
+    tagline: "My complete guide",
+    /** Under the section title while the plan is on sale. */
+    lead: "My 5-day split, how I eat and how I recover, written down so you can follow it from day one.",
+    subtitle: "Everything I've learned after 2 years in the gym: my 5-day split, food and recovery.",
     coverAlt: `${planName} by ${site.name}, cover`,
-    /** What's inside, filled in from the PDF. */
-    highlights: [] as string[],
-    parts: [] as Array<{ number: string; title: string; chapters: string[] }>,
-    previews: [] as Array<{ src: string; label: string }>,
+    /** What's inside, taken from the PDF (29 pages). */
+    highlights: [
+      "My full 5-day split: every exercise, with sets and reps",
+      "How I eat: the basics and how to build a plate, no calorie counting",
+      "Recovery, rest days and the daily stomach vacuum",
+      "Where it started, my dad, and the road to pro",
+    ] as string[],
+    /** The book's 15 chapters (its contents page), grouped in 4 for the page. */
+    parts: [
+      { number: "01", title: "The Start", chapters: ["Where it started", "My dad", "Then & now"] },
+      { number: "02", title: "The Foundation", chapters: ["The foundation", "Nutrition", "Recovery", "Before you train"] },
+      { number: "03", title: "The Split", chapters: ["My weekly split", "Pull days", "Leg days", "Push day"] },
+      { number: "04", title: "The Rest", chapters: ["The weekend", "Abs & vacuum", "The road to pro", "Thank you"] },
+    ] as Array<{ number: string; title: string; chapters: string[] }>,
+    previews: [
+      { src: "/geldi/plan/preview-contents.webp", label: "Contents" },
+      { src: "/geldi/plan/preview-build-your-plate.webp", label: "Build your plate" },
+      { src: "/geldi/plan/preview-weekly-split.webp", label: "My weekly split" },
+      { src: "/geldi/plan/preview-pull-day.webp", label: "Pull 1 · Monday" },
+    ] as Array<{ src: string; label: string }>,
     /** "Where to start" on the order page: page reference + one line each. */
-    startHere: [] as Array<{ page: string; text: string }>,
+    startHere: [
+      { page: "p. 13", text: "Read Before you train first. It's one page, and it matters." },
+      { page: "p. 14", text: "See the week at a glance. New to the gym? Same exercises, fewer sets, light weights." },
+      { page: "p. 08", text: "Read the nutrition pages, then start with Pull 1 on page 16." },
+    ] as Array<{ page: string; text: string }>,
     /**
      * Required tick box above every buy button. EU buyers keep a 14-day right to cancel a digital
      * download unless they expressly ask for immediate delivery and acknowledge losing that right.

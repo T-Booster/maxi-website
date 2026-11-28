@@ -103,18 +103,23 @@ export const images = {
  * and the plan text in both copy files are all in place.
  */
 export const plan = {
-  ready: false,
+  /**
+   * The Blueprint arrived 2026-11-28 (29 pages, encrypted in private/geldi/plan.pdf.enc). Until
+   * GELDI_STRIPE_SECRET_KEY and GELDI_PDF_KEY are in Vercel, the buy button answers "not connected".
+   */
+  ready: true,
   /** Stable identifiers used by Stripe. Changing these creates a new product in Stripe. */
   slug: "geldi-plan",
   stripeProductId: "funfit-geldi-zhara-plan",
-  /** File name buyers get. VERIFY once the plan has its name. */
-  downloadName: "Geldi-Zhara-Workout-Plan.pdf",
+  /** File name buyers get. */
+  downloadName: "The-Blueprint-Geldi-Zhara.pdf",
   /** Price in USD. Edit here and Stripe picks up the new price on the next checkout. VERIFY (EUR?). */
   price: 29.99,
   comparePrice: 39.99,
-  pages: 0, // VERIFY: page count of the PDF
+  pages: 29,
   format: "PDF",
-  cover: "/geldi/plan/cover.webp", // VERIFY: add the cover (1100x1557) when the PDF arrives
+  /** Page 1 of the PDF (1100x1557); previews are pages 3, 10, 14 and 16 (640x906). */
+  cover: "/geldi/plan/cover.webp",
   /** Public JPG used as the product image on the Stripe checkout page (must be https in production). */
   stripeImage: "/geldi/plan/cover.jpg",
 };
