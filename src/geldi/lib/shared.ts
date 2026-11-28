@@ -177,11 +177,4 @@ export const partners = {
     instagram: "https://www.instagram.com/funfitapp/",
     logo: "/media/funfit-app-icon-512.png",
   },
-  /** The small strip under the two cards. */
-  extra: {
-    name: "Trenzone",
-    code: "GELDI10",
-    percent: 15,
-    url: null as string | null, // VERIFY: Trenzone's shop link
-  },
 };

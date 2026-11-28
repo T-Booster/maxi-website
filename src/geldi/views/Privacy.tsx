@@ -49,7 +49,7 @@ function PrivacyEn() {
       </p>
       <h2>Partner links</h2>
       <p>
-        Links to YoungLA, Trenzone and FunFit lead to third-party sites and apps with their own policies. Discount codes
+        Links to YoungLA and FunFit lead to third-party sites and apps with their own policies. Discount codes
         may earn {site.firstName} a commission at no extra cost to you.
       </p>
     </>
@@ -109,7 +109,7 @@ function PrivacyFr() {
       </p>
       <h2>Liens partenaires</h2>
       <p>
-        Les liens vers YoungLA, Trenzone et FunFit mènent à des sites et des apps tiers qui ont leurs propres politiques.
+        Les liens vers YoungLA et FunFit mènent à des sites et des apps tiers qui ont leurs propres politiques.
         Les codes de réduction peuvent rapporter une commission à {site.firstName}, sans surcoût pour vous.
       </p>
     </>

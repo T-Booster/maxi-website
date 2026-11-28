@@ -237,7 +237,7 @@ export const fr: Copy = {
   partners: {
     eyebrow: `Code ${code.value}`,
     title: "Partenaires & réductions",
-    lead: "Les marques que j'utilise vraiment, et FunFit, l'app où je suis coach. Mes codes te font économiser sur les trois.",
+    lead: "La marque que j'utilise vraiment, et FunFit, l'app où je suis coach. Mes codes te font économiser sur les deux.",
     useCode: "Code",
     onInstagram: " sur Instagram",
     youngla: {
@@ -257,10 +257,6 @@ export const fr: Copy = {
       instagramTitle: "FunFit sur Instagram",
       freeLead: "Gratuite au téléchargement. Le code",
       freeTail: (discount: string) => `donne ${discount} dans l'app.`,
-    },
-    extra: {
-      line: (codeValue: string, discount: string) => `Bandes de coude : code ${codeValue} pour ${discount}`,
-      shop: (name: string) => `Boutique ${name}`,
     },
   },
 
@@ -299,7 +295,7 @@ export const fr: Copy = {
     nav: "Pied de page",
     rights: "Tous droits réservés.",
     partOf: "Une page",
-    trademarks: "YoungLA et Trenzone sont des marques de leurs propriétaires respectifs.",
+    trademarks: "YoungLA est une marque de son propriétaire.",
   },
 
   legal: {

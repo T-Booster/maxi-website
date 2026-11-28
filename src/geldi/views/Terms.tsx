@@ -106,7 +106,7 @@ function TermsEn() {
       </p>
       <h2>Partner codes</h2>
       <p>
-        Discount codes for YoungLA, Trenzone and FunFit are provided by those brands and subject to their own terms.
+        Discount codes for YoungLA and FunFit are provided by those brands and subject to their own terms.
         Availability and percentages may change without notice.
       </p>
       <h2>Changes</h2>
@@ -188,7 +188,7 @@ function TermsFr() {
       </p>
       <h2>Codes partenaires</h2>
       <p>
-        Les codes de réduction YoungLA, Trenzone et FunFit sont fournis par ces marques et soumis à leurs propres
+        Les codes de réduction YoungLA et FunFit sont fournis par ces marques et soumis à leurs propres
         conditions. Leur disponibilité et leurs pourcentages peuvent changer sans préavis.
       </p>
       <h2>Modifications</h2>

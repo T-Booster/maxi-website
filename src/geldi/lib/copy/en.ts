@@ -239,7 +239,7 @@ export const en = {
   partners: {
     eyebrow: `Code ${code.value}`,
     title: "Partners & discounts",
-    lead: "The brands I actually use, and FunFit, the app I coach on. My codes save you money on all three.",
+    lead: "The brand I actually use, and FunFit, the app I coach on. My codes save you money on both.",
     useCode: "Use code",
     onInstagram: " on Instagram",
     youngla: {
@@ -259,10 +259,6 @@ export const en = {
       instagramTitle: "FunFit on Instagram",
       freeLead: "Free to download. Code",
       freeTail: (discount: string) => `takes ${discount} inside the app.`,
-    },
-    extra: {
-      line: (codeValue: string, discount: string) => `Elbow wraps: code ${codeValue} for ${discount}`,
-      shop: (name: string) => `Shop ${name}`,
     },
   },
 
@@ -301,7 +297,7 @@ export const en = {
     nav: "Footer",
     rights: "All rights reserved.",
     partOf: "Part of",
-    trademarks: "YoungLA and Trenzone are trademarks of their respective owners.",
+    trademarks: "YoungLA is a trademark of its owner.",
   },
 
   legal: {

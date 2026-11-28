@@ -14,7 +14,7 @@ export default function Partners({ lang }: { lang: Lang }) {
   const t = getCopy(lang);
   const p = t.partners;
   const newTabHint = t.newTab;
-  const { youngla, funfit, extra } = partners;
+  const { youngla, funfit } = partners;
 
   return (
     <section id="partners" className="scroll-mt-20 border-t border-ink/10 py-20 sm:py-28">
@@ -131,26 +131,6 @@ export default function Partners({ lang }: { lang: Lang }) {
           </Reveal>
         </div>
 
-        {/* Third code: a small strip */}
-        <Reveal delay={200}>
-          <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-ink/10 px-6 py-5 sm:flex-row sm:items-center sm:justify-between lg:mt-6">
-            <p className="text-[15px] text-ink/70">
-              <span className="font-display text-xl tracking-wider text-ink">{extra.name}</span>
-              <span className="text-ink/40"> · </span>
-              {p.extra.line(extra.code, t.off(extra.percent))}
-            </p>
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <CopyCode code={extra.code} lang={lang} />
-              {extra.url && (
-                <a href={extra.url} {...external} className={cn(btnGhost, "h-11 px-5 text-[13px]")}>
-                  {p.extra.shop(extra.name)}
-                  <span className="sr-only">{newTabHint}</span>
-                  <ArrowUpRight className="size-4" />
-                </a>
-              )}
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );
